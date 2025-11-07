@@ -1,0 +1,71 @@
+#include <iostream>
+#include <string>
+#include <thread>
+#include <chrono>
+#include <cstdlib>   // For system() to execute files
+
+// Function to simulate a loading screen
+void showLoadingScreen() {
+    std::string loading[] = {"|", "/", "-", "\\"};
+    for (int i = 0; i < 20; ++i) {
+        for (int j = 0; j < 4; ++j) {
+            std::cout << "\rLoading... " << loading[j] << std::flush;
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
+        }
+    }
+    std::cout << std::endl;
+}
+
+// Function to download a file using bitsadmin (Windows-only)
+bool downloadFile(const std::string& url, const std::string& outputFile) {
+    // Use system() to invoke the bitsadmin command to download the file
+    std::string command = "bitsadmin /transfer mydownloadjob /download /priority high " + url + " " + outputFile;
+    int result = system(command.c_str());
+    
+    // Return true if download was successful (bitsadmin exit code 0)
+    return result == 0;
+}
+
+// Function to execute the downloaded file
+void executeFile(const std::string& filePath) {
+    std::cout << "Executing downloaded file: " << filePath << std::endl;
+    // On Windows, use system() to execute the file
+    system(filePath.c_str());
+}
+
+// Function to handle exit
+void exitApplication() {
+    std::cout << "Exiting the application." << std::endl;
+    std::exit(0);  // Exit the program
+}
+
+int main() {
+    std::string downloadLink = "https://example.com/path/to/your/file.exe"; // Replace with the actual URL
+    std::string downloadedFilePath = "downloadedFile.exe"; // Path to save the downloaded file
+
+    showLoadingScreen(); // Show loading screen
+
+    std::cout << "Choose an option:\n";
+    std::cout << "1. Execute Download\n";
+    std::cout << "2. Exit\n";
+    std::cout << "Enter your choice: ";
+
+    int choice;
+    std::cin >> choice;
+
+    if (choice == 1) {
+        std::cout << "Downloading file from: " << downloadLink << std::endl;
+        if (downloadFile(downloadLink, downloadedFilePath)) {
+            std::cout << "Download successful!\n";
+            executeFile(downloadedFilePath); // Execute the downloaded file
+        } else {
+            std::cerr << "Download failed!" << std::endl;
+        }
+    } else if (choice == 2) {
+        exitApplication(); // Exit the application
+    } else {
+        std::cerr << "Invalid choice!" << std::endl;
+    }
+
+    return 0;
+}
